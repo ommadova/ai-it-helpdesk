@@ -96,6 +96,10 @@ button {
   border: 1px solid #ddd;
 }
 
+.ticket-details h2 {
+  color: rgb(143, 153, 162);
+}
+
 .activity-item {
   padding: 10px 0;
   border-bottom: 1px solid #eee;

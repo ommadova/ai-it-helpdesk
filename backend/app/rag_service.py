@@ -23,7 +23,7 @@ collection = client.get_collection(
 def retrieve_documents(
     title: str,
     description: str,
-    top_k: int = 3,
+    top_k: int = 1,
 ):
     query = f"{title} {description}"
 

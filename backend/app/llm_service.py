@@ -22,14 +22,13 @@ def generate_solution(
 
     context_parts = []
 
-    for index, document in enumerate(documents, start=1):
+    for document in documents:
         source = document.get("source", "Unknown source")
         text = document.get("text", "")
 
         context_parts.append(
             f"""
-SOURCE {index}
-File: {source}
+Knowledge Base File: {source}
 
 {text}
 """
@@ -40,15 +39,24 @@ File: {source}
     prompt = f"""
 You are an IT helpdesk support assistant.
 
-Generate a troubleshooting recommendation for the support ticket below.
+Generate a concise troubleshooting recommendation for the support ticket.
 
-Rules:
-- Base the recommendation primarily on the supplied knowledge-base context.
-- Do not invent company policies, credentials, systems, or procedures.
-- If the context is insufficient, clearly say additional investigation is needed.
-- Give clear numbered troubleshooting steps.
-- Mention escalation when appropriate.
-- Keep the response concise and practical.
+STRICT RULES:
+- Use only information explicitly provided in the Knowledge Base Context.
+- Do not invent company policies, credentials, tools, identity verification methods,
+  employee IDs, password managers, password generators, system details,
+  escalation teams, or procedures that are not stated in the context.
+- Do not refer to SOURCE 1, SOURCE 2, source numbers, or numbered citations.
+- Do not include a Sources section in the recommendation.
+- The application displays the source filenames separately.
+- Do not use Markdown formatting such as **bold**, # headings, or bullet symbols.
+- Use a simple numbered list.
+- Only recommend escalation if escalation is explicitly supported by the context.
+- If the context does not provide enough information, state:
+  "Additional investigation is required."
+- Do not ask follow-up questions.
+- Do not say "Please let me know."
+- Keep the recommendation professional, concise, and practical.
 
 Ticket Title:
 {title}
@@ -65,7 +73,7 @@ Predicted Priority:
 Knowledge Base Context:
 {context}
 
-Generate the recommended troubleshooting solution.
+Return only the numbered troubleshooting recommendation.
 """
 
     response = ollama.chat(

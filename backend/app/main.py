@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 
 from . import models
+from . import schemas
 from .database import SessionLocal, engine
 from .ml_service import predict_category
 from .priority_service import predict_priority
@@ -173,7 +174,10 @@ def get_ticket_activities(
 
 
 @app.get("/tickets/{ticket_id}/suggest")
-def suggest_solution(ticket_id: int, db: Session = Depends(get_db)):
+def suggest_solution(
+    ticket_id: int,
+    db: Session = Depends(get_db)
+):
     ticket = (
         db.query(models.Ticket)
         .filter(models.Ticket.id == ticket_id)
@@ -199,11 +203,107 @@ def suggest_solution(ticket_id: int, db: Session = Depends(get_db)):
         documents=documents,
     )
 
+    sources_text = ", ".join(
+        ai_result["sources"]
+    )
+
+    recommendation_record = models.TicketRecommendation(
+        ticket_id=ticket.id,
+        recommendation=ai_result["recommendation"],
+        sources=sources_text,
+        review_status="Pending",
+    )
+
+    db.add(recommendation_record)
+
+ 
+    activity = models.TicketActivity(
+        ticket_id=ticket.id,
+        action="AI recommendation generated"
+    )
+
+    db.add(activity)
+
+    db.commit()
+    db.refresh(recommendation_record)
+
+   
     return {
+        "recommendation_id": recommendation_record.id,
         "ticket_id": ticket.id,
         "category": ticket.category,
         "priority": ticket.priority,
-        "recommendation": ai_result["recommendation"],
+        "recommendation": recommendation_record.recommendation,
         "sources": ai_result["sources"],
-        "retrieved_documents": documents,
+        "review_status": recommendation_record.review_status,
+    }
+
+@app.put("/recommendations/{recommendation_id}/review")
+def review_recommendation(
+    recommendation_id: int,
+    review: schemas.RecommendationReview,
+    db: Session = Depends(get_db)
+):
+    recommendation = (
+        db.query(models.TicketRecommendation)
+        .filter(
+            models.TicketRecommendation.id == recommendation_id
+        )
+        .first()
+    )
+
+    if not recommendation:
+        raise HTTPException(
+            status_code=404,
+            detail="Recommendation not found"
+        )
+
+    allowed_statuses = [
+        "Approved",
+        "Edited",
+        "Rejected",
+    ]
+
+    if review.status not in allowed_statuses:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid review status"
+        )
+
+    recommendation.review_status = review.status
+
+    if review.status == "Edited":
+        if not review.edited_recommendation:
+            raise HTTPException(
+                status_code=400,
+                detail="Edited recommendation is required"
+            )
+
+        recommendation.edited_recommendation = (
+            review.edited_recommendation
+        )
+
+        action_text = "AI recommendation edited by IT staff"
+
+    elif review.status == "Approved":
+        action_text = "AI recommendation approved"
+
+    else:
+        action_text = "AI recommendation rejected"
+
+    activity = models.TicketActivity(
+        ticket_id=recommendation.ticket_id,
+        action=action_text
+    )
+
+    db.add(activity)
+    db.commit()
+    db.refresh(recommendation)
+
+    return {
+        "id": recommendation.id,
+        "ticket_id": recommendation.ticket_id,
+        "recommendation": recommendation.recommendation,
+        "edited_recommendation": recommendation.edited_recommendation,
+        "review_status": recommendation.review_status,
     }

@@ -29,3 +29,17 @@ class TicketActivity(Base):
     ticket_id = Column(Integer, nullable=False)
     action = Column(String(255), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class TicketRecommendation(Base):
+    __tablename__ = "ticket_recommendations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ticket_id = Column(Integer, nullable=False)
+
+    recommendation = Column(Text, nullable=False)
+    sources = Column(Text, nullable=True)
+
+    review_status = Column(String(20), default="Pending")
+    edited_recommendation = Column(Text, nullable=True)
+
+    created_at = Column(DateTime, default=datetime.utcnow)

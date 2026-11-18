@@ -31,3 +31,7 @@ class TicketActivityResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class RecommendationReview(BaseModel):
+    status: str
+    edited_recommendation: str | None = None        
