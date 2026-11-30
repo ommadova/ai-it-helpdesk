@@ -9,6 +9,11 @@ function TicketDetails({ ticketId, onBack }) {
   const [sources, setSources] = useState([]);
   const [loadingRecommendation, setLoadingRecommendation] = useState(false);
 
+  const [recommendationId, setRecommendationId] = useState(null);
+  const [reviewStatus, setReviewStatus] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedRecommendation, setEditedRecommendation] = useState("");
+
   useEffect(() => {
     const loadTicketDetails = async () => {
       try {
@@ -47,11 +52,66 @@ function TicketDetails({ ticketId, onBack }) {
 
       setRecommendation(data.recommendation);
       setSources(data.sources || []);
+
+      setRecommendationId(data.recommendation_id);
+      setReviewStatus(data.review_status);
+      setEditedRecommendation(data.recommendation);
+
+      const activityResponse = await axios.get(
+        `http://127.0.0.1:8000/tickets/${ticketId}/activities`
+      );
+
+      setActivities(activityResponse.data);
     } catch (error) {
       console.error("Error generating recommendation:", error);
       alert("Could not generate AI recommendation.");
     } finally {
       setLoadingRecommendation(false);
+    }
+  };
+
+  const reviewRecommendation = async (status) => {
+    try {
+      const body = {
+        status: status,
+      };
+
+      if (status === "Edited") {
+        body.edited_recommendation = editedRecommendation;
+      }
+
+      const response = await fetch(
+        `http://127.0.0.1:8000/recommendations/${recommendationId}/review`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to review recommendation");
+      }
+
+      const data = await response.json();
+
+      setReviewStatus(data.review_status);
+
+      if (status === "Edited") {
+        setRecommendation(editedRecommendation);
+        setIsEditing(false);
+      }
+
+      const activityResponse = await axios.get(
+        `http://127.0.0.1:8000/tickets/${ticketId}/activities`
+      );
+
+      setActivities(activityResponse.data);
+    } catch (error) {
+      console.error("Error reviewing recommendation:", error);
+      alert("Could not update recommendation.");
     }
   };
 
@@ -113,9 +173,39 @@ function TicketDetails({ ticketId, onBack }) {
         <div className="ai-recommendation">
           <h3>AI Suggested Solution</h3>
 
-          <p style={{ whiteSpace: "pre-line" }}>
-            {recommendation}
-          </p>
+          {isEditing ? (
+            <>
+              <textarea
+                value={editedRecommendation}
+                onChange={(event) =>
+                  setEditedRecommendation(event.target.value)
+                }
+                rows="10"
+              />
+
+              <br />
+
+              <button
+                onClick={() =>
+                  reviewRecommendation("Edited")
+                }
+              >
+                Save Changes
+              </button>
+
+              <button
+                onClick={() =>
+                  setIsEditing(false)
+                }
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <p style={{ whiteSpace: "pre-line" }}>
+              {recommendation}
+            </p>
+          )}
 
           {sources.length > 0 && (
             <div>
@@ -123,9 +213,45 @@ function TicketDetails({ ticketId, onBack }) {
 
               <ul>
                 {sources.map((source, index) => (
-                  <li key={index}>{source}</li>
+                  <li key={index}>
+                    {source}
+                  </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          <p>
+            <strong>Review Status:</strong>{" "}
+            {reviewStatus || "Pending"}
+          </p>
+
+          {!isEditing && reviewStatus === "Pending" && (
+            <div className="recommendation-actions">
+              <button
+                onClick={() =>
+                  reviewRecommendation("Approved")
+                }
+              >
+                Approve
+              </button>
+
+              <button
+                onClick={() => {
+                  setEditedRecommendation(recommendation);
+                  setIsEditing(true);
+                }}
+              >
+                Edit
+              </button>
+
+              <button
+                onClick={() =>
+                  reviewRecommendation("Rejected")
+                }
+              >
+                Reject
+              </button>
             </div>
           )}
         </div>
