@@ -1,0 +1,30 @@
+test,title,category,priority,sources,recommendation,rag_latency_seconds,llm_latency_seconds,total_latency_seconds,correctness_score,relevance_score,groundedness_score,usefulness_score
+1,Cannot connect to office Wi-Fi,Network,Medium,wifi_troubleshooting.md,"1. Confirm that Wi-Fi is enabled on the device.
+2. Verify that the user is connecting to the correct wireless network.
+3. Turn Wi-Fi off and back on.
+4. Forget the wireless network and reconnect using the correct password.
+5. Restart the computer or mobile device.",0.09,1.39,1.48,,,,
+2,Forgot password,Account/Access,Medium,password_reset.md,"1. Ask the user to verify that Caps Lock is disabled.
+2. Confirm that the correct username or email address is being used.
+3. Use the organization's approved password reset process.
+4. Create a strong temporary password if required by policy.
+5. Require the user to change the temporary password after logging in.",0.04,1.82,1.86,,,,
+3,VPN connection problem,Network,Medium,vpn_troubleshooting.md,"1. Confirm that the user's normal internet connection works.
+2. Verify that the correct VPN server or profile is selected.
+3. Confirm that the user's username and password are correct.
+4. Check whether multi-factor authentication was completed.
+5. Disconnect from the VPN and reconnect.
+6. Restart the VPN application.
+7. Restart the user's computer.
+8. Verify that the VPN client is up to date.
+9. Check whether firewall software is blocking the VPN connection.",0.04,2.6,2.64,,,,
+4,Printer offline,Hardware,Low,printer_troubleshooting.md,"1. Verify that the printer is powered on.
+2. Check for paper jams or low paper.
+3. Check ink or toner levels.
+4. Confirm that the computer is connected to the correct printer.
+5. Make sure the printer is not set to offline mode.
+6. Clear any stuck jobs from the print queue.
+7. Restart the printer.
+8. Restart the user's computer if necessary.
+9. For network printers, verify that the printer is configured in the network settings.",0.04,2.35,2.4,,,,
+5,Suspicious email,Security,High,security_incident.md,"1. Do not open or click on the attachment. Instead, delete the suspicious email and report it to the security team immediately.",0.06,0.65,0.7,,,,

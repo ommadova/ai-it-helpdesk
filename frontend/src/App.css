@@ -98,9 +98,51 @@ button {
 
 .ticket-details h2 {
   color: rgb(143, 153, 162);
+  margin-top: 20px;
 }
 
 .activity-item {
   padding: 10px 0;
   border-bottom: 1px solid #eee;
+}
+
+.recommendation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 14px;
+  margin-bottom: 20px;
+}
+
+.recommendation-actions button {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ai-recommendation ul {
+  list-style: none;
+  padding-left: 0;
+  margin-left: 0;
+}
+
+
+.ai-recommendation li {
+  margin: 6px 0;
+}
+
+
+button {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background-color: #777;
+  color: white;
+  font-size: 16px;
+}
+
+button:hover {
+  background-color: #666;
 }
